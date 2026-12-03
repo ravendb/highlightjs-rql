@@ -1,5 +1,12 @@
 from Orders as o
 where regex(o.ShipTo.City, '^S') or proximity(search(o.ShipTo.Address, 'rua sao paulo'), 2)
 order by spatial.distance(spatial.point(o.ShipTo.Location.Latitude, o.ShipTo.Location.Longitude), spatial.point(-23.5, -46.6))
-select suggest(o.ShipTo.City, 'Sao Paolo'), counter(o, 'Views')
-include counters('Views'), revisions('2026-01-01'), cmpxchg('orders/limit'), explanations(), highlight(o.ShipTo.City, 18, 1)
+select counter(o, 'Views')
+include counters('Views'), revisions($date)
+
+from Orders as o
+where search(o.ShipTo.City, 'Sao')
+include cmpxchg('orders/limit'), explanations(), highlight(o.ShipTo.City, 18, 1)
+
+from Orders
+select suggest(ShipTo.City, 'Sao Paolo')
