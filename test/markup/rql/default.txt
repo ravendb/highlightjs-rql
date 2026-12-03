@@ -1,6 +1,6 @@
 // Orders shipped to Brazil, biggest freight first
 from Orders as o
 where o.ShipTo.Country = "Brazil" and o.Freight > 50
-select o.OrderedAt, o.ShipTo.City, o.Freight
 order by o.Freight desc
+select o.OrderedAt, o.ShipTo.City, o.Freight
 limit 10

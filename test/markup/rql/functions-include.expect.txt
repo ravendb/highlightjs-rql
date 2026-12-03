@@ -1,5 +1,12 @@
 <span class="hljs-keyword">from</span> Orders <span class="hljs-keyword">as</span> o
 <span class="hljs-keyword">where</span> <span class="hljs-built_in">regex</span>(o.ShipTo.City, <span class="hljs-string">&#x27;^S&#x27;</span>) <span class="hljs-keyword">or</span> <span class="hljs-built_in">proximity</span>(<span class="hljs-built_in">search</span>(o.ShipTo.Address, <span class="hljs-string">&#x27;rua sao paulo&#x27;</span>), <span class="hljs-number">2</span>)
 <span class="hljs-keyword">order</span> <span class="hljs-keyword">by</span> <span class="hljs-built_in">spatial.distance</span>(<span class="hljs-built_in">spatial.point</span>(o.ShipTo.Location.Latitude, o.ShipTo.Location.Longitude), <span class="hljs-built_in">spatial.point</span>(<span class="hljs-number">-23.5</span>, <span class="hljs-number">-46.6</span>))
-<span class="hljs-keyword">select</span> <span class="hljs-built_in">suggest</span>(o.ShipTo.City, <span class="hljs-string">&#x27;Sao Paolo&#x27;</span>), <span class="hljs-built_in">counter</span>(o, <span class="hljs-string">&#x27;Views&#x27;</span>)
-<span class="hljs-keyword">include</span> <span class="hljs-built_in">counters</span>(<span class="hljs-string">&#x27;Views&#x27;</span>), <span class="hljs-built_in">revisions</span>(<span class="hljs-string">&#x27;2026-01-01&#x27;</span>), <span class="hljs-built_in">cmpxchg</span>(<span class="hljs-string">&#x27;orders/limit&#x27;</span>), <span class="hljs-built_in">explanations</span>(), <span class="hljs-built_in">highlight</span>(o.ShipTo.City, <span class="hljs-number">18</span>, <span class="hljs-number">1</span>)
+<span class="hljs-keyword">select</span> <span class="hljs-built_in">counter</span>(o, <span class="hljs-string">&#x27;Views&#x27;</span>)
+<span class="hljs-keyword">include</span> <span class="hljs-built_in">counters</span>(<span class="hljs-string">&#x27;Views&#x27;</span>), <span class="hljs-built_in">revisions</span>(<span class="hljs-variable">$date</span>)
+
+<span class="hljs-keyword">from</span> Orders <span class="hljs-keyword">as</span> o
+<span class="hljs-keyword">where</span> <span class="hljs-built_in">search</span>(o.ShipTo.City, <span class="hljs-string">&#x27;Sao&#x27;</span>)
+<span class="hljs-keyword">include</span> <span class="hljs-built_in">cmpxchg</span>(<span class="hljs-string">&#x27;orders/limit&#x27;</span>), <span class="hljs-built_in">explanations</span>(), <span class="hljs-built_in">highlight</span>(o.ShipTo.City, <span class="hljs-number">18</span>, <span class="hljs-number">1</span>)
+
+<span class="hljs-keyword">from</span> Orders
+<span class="hljs-keyword">select</span> <span class="hljs-built_in">suggest</span>(ShipTo.City, <span class="hljs-string">&#x27;Sao Paolo&#x27;</span>)
