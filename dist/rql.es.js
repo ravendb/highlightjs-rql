@@ -77,16 +77,28 @@ function rql(hljs) {
     "circle"
   ];
 
-  // Functions usable in select / where: count(), sum(), id(), key(), facet(), spatial.*
+  // Functions usable in select / where / order by / include.
+  // The Studio lexer treats most of these as generic function names; the list follows
+  // the RQL documentation (counters, revisions, compare exchange, highlights, ...).
   const GENERAL_FUNCTIONS = [
     "count",
     "sum",
     "id",
     "key",
     "facet",
+    "suggest",
+    "regex",
+    "proximity",
+    "counter",
+    "counters",
+    "revisions",
+    "cmpxchg",
+    "explanations",
+    "highlight",
     "spatial.point",
     "spatial.wkt",
     "spatial.circle",
+    "spatial.distance",
     "spatial.within",
     "spatial.contains",
     "spatial.disjoint",
@@ -213,9 +225,16 @@ function rql(hljs) {
     match: /\bload\s+tag\b/
   };
 
+  // Compact time ranges such as `group by 1h` or `last 7d`: the Studio lexer reads them as one word
+  const TS_COMPACT_RANGE = {
+    scope: "number",
+    match: /\b\d+(?:\.\d+)?[a-zA-Z]+\b/
+  };
+
   const TS_CONTENT = [
     ...COMMENTS,
     TS_LOAD_TAG,
+    TS_COMPACT_RANGE,
     STRING,
     PARAMETER,
     hljs.C_NUMBER_MODE,
@@ -258,7 +277,20 @@ function rql(hljs) {
       "try", "catch", "finally", "throw", "delete", "void", "instanceof", "this"
     ],
     literal: [ "true", "false", "null", "undefined" ],
-    built_in: [ "load", "id", "Math", "Object", "Array", "String", "Number", "Date", "JSON" ]
+    built_in: [ "Math", "Object", "Array", "String", "Number", "JSON" ]
+  };
+
+  // `load`, `id` and the patch helpers available in update { ... } and select { ... } scripts.
+  // Matched only when called, so property names such as `Id:` or `Date:` stay plain
+  // (the grammar is case-insensitive as a whole, see the README).
+  const JS_HELPER_CALL = {
+    scope: "built_in",
+    match: regex.concat(
+      /\b/,
+      regex.either("load", "id", "del", "put", "loadPath", "incrementCounter", "counter", "getMetadata", "Date"),
+      /\s*(?=\()/
+    ),
+    relevance: 0
   };
 
   const JS_STRING = {
@@ -279,6 +311,8 @@ function rql(hljs) {
   const JS_CONTENT = [
     ...COMMENTS,
     JS_STRING,
+    JS_HELPER_CALL,
+    PARAMETER,
     hljs.C_NUMBER_MODE,
     JS_NESTED
   ];

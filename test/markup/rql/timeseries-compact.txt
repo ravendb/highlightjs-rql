@@ -1,0 +1,7 @@
+from Employees as e
+select timeseries(
+    from e.HeartRates
+    last 7 days
+    group by 1h
+    select average(), max()
+) as Hourly

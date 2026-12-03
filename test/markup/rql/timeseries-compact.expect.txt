@@ -1,0 +1,7 @@
+<span class="hljs-keyword">from</span> Employees <span class="hljs-keyword">as</span> e
+<span class="hljs-keyword">select</span> <span class="hljs-keyword">timeseries</span>(
+    <span class="hljs-keyword">from</span> e.HeartRates
+    <span class="hljs-keyword">last</span> <span class="hljs-number">7</span> <span class="hljs-type">days</span>
+    <span class="hljs-keyword">group</span> <span class="hljs-keyword">by</span> <span class="hljs-number">1h</span>
+    <span class="hljs-keyword">select</span> <span class="hljs-built_in">average</span>(), <span class="hljs-built_in">max</span>()
+) <span class="hljs-keyword">as</span> Hourly

@@ -1,0 +1,8 @@
+from Orders as o
+where o.Company = $company
+update {
+    o.Lines = o.Lines.filter(l => l.Quantity > $minQuantity);
+    incrementCounter(o, 'Updates');
+    put('orders-archive/', { Id: id(o), Moved: new Date().toISOString() });
+    del(o.Notes);
+}

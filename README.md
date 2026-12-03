@@ -9,10 +9,10 @@ RQL is the SQL-like query language of [RavenDB](https://ravendb.net), a document
 - Comments (`//` and `/* */`) and strings (double, single and backtick quotes)
 - Clauses and keywords: `from`, `where`, `group by`, `order by`, `select`, `load`, `include`, `update`, `declare`, `with`, `limit`, ...
 - Logical operators, type casts (`as string/long/double/alphaNumeric`) and order options (`asc`, `desc`, `nulls first/last`)
-- Functions usable in `where` and `order by`, including the vector search and AI functions (`vector.search`, `embedding.*`, `ai.task`)
+- Functions usable in `where`, `order by`, `select` and `include`: `search`, `boost`, `regex`, `proximity`, `suggest`, `counter`, `counters`, `revisions`, `cmpxchg`, `explanations`, `highlight`, `spatial.*`, and the vector search and AI functions (`vector.search`, `embedding.*`, `ai.task`)
 - Query parameters (`$name`, `$p0`), literals, numbers, and the special tokens `@metadata` and `@all_docs`
 - Spatial functions (`spatial.within`, `spatial.point`, `spatial.circle`, ...)
-- Time series queries, both `timeseries( from ... )` and `declare timeseries name(x) { ... }`, with their own keywords (`between`, `first`/`last N days`, `group by '1 days'`, `with interpolation(...)`, `load Tag`, `scale`) and methods (`min()`, `max()`, `average()`, `percentile(n)`, ...)
+- Time series queries, both `timeseries( from ... )` and `declare timeseries name(x) { ... }`, with their own keywords (`between`, `first`/`last N days`, `group by '1 days'` or `group by 1h`, `with interpolation(...)`, `load Tag`, `scale`) and methods (`min()`, `max()`, `average()`, `percentile(n)`, ...)
 - The JavaScript blocks of `select { ... }`, `update { ... }` and `declare function name(x) { ... }`, with light JavaScript highlighting (strings, comments, numbers, common keywords, nested braces)
 
 Matching is case insensitive, like RQL.
@@ -21,9 +21,12 @@ The keyword, function and operator lists are derived from RavenDB's own tooling:
 
 The examples in `test/markup/rql` use the Northwind sample database that ships with the RavenDB Studio.
 
-### Known limitation
+### Known limitations
 
-The embedded JavaScript is highlighted with a small built-in rule set, not with the full highlight.js JavaScript grammar. Template literals with `${...}` and regex literals are not parsed.
+The embedded JavaScript is highlighted with a small built-in rule set, not with the full highlight.js JavaScript grammar:
+
+- Regex literals and template literals with `${...}` are not parsed. A `}` inside a regex, as in `select { ok: /}/.test(x) }`, closes the block early.
+- highlight.js applies `case_insensitive` to the whole language, so JavaScript keywords also match in any case (`RETURN`, `This`). The patch helpers (`load`, `id`, `del`, `put`, `incrementCounter`, ...) are only highlighted when called, so property names such as `Id:` stay plain.
 
 ## Usage
 

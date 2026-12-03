@@ -1,0 +1,8 @@
+<span class="hljs-keyword">from</span> Orders <span class="hljs-keyword">as</span> o
+<span class="hljs-keyword">where</span> o.Company = <span class="hljs-variable">$company</span>
+<span class="hljs-keyword">update</span> <span class="hljs-punctuation">{</span>
+    o.Lines = o.Lines.filter(l =&gt; l.Quantity &gt; <span class="hljs-variable">$minQuantity</span>);
+    <span class="hljs-built_in">incrementCounter</span>(o, <span class="hljs-string">&#x27;Updates&#x27;</span>);
+    <span class="hljs-built_in">put</span>(<span class="hljs-string">&#x27;orders-archive/&#x27;</span>, { Id: <span class="hljs-built_in">id</span>(o), Moved: <span class="hljs-keyword">new</span> <span class="hljs-built_in">Date</span>().toISOString() });
+    <span class="hljs-built_in">del</span>(o.Notes);
+<span class="hljs-punctuation">}</span>
