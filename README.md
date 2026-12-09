@@ -93,4 +93,4 @@ MIT. See [LICENSE](LICENSE).
 
 1. Bump `version` in `package.json`, run `npm test` and commit the updated `dist/`.
 2. Create a GitHub release with the tag `v<version>` (for example `v1.0.1`).
-3. The `Publish to npm` workflow tests the package and publishes it. It needs the `NPM_TOKEN` repository secret.
+3. The `Publish to npm` workflow tests the package and publishes it through npm trusted publishing, so no npm token or repository secret is involved.
