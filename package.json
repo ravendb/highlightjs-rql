@@ -1,6 +1,6 @@
 {
   "name": "highlightjs-rql",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "RQL (RavenDB Query Language) grammar for highlight.js",
   "type": "module",
   "main": "dist/rql.cjs",
