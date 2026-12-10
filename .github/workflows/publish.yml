@@ -1,15 +1,12 @@
 name: Publish to npm
 
-# Runs when a GitHub release is published (create a release with a tag like v1.0.0).
-# Publishes through npm trusted publishing (OIDC), so no npm token or repository secret is needed.
-# The package's trusted publisher on npmjs.com must point at this repository and this file (publish.yml).
 on:
   release:
     types: [published]
 
 permissions:
   contents: read
-  id-token: write # npm trusted publishing (OIDC) and provenance
+  id-token: write
 
 jobs:
   publish:
@@ -19,7 +16,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 24 # bundles npm 11; trusted publishing needs npm 11.5.1 or later
+          node-version: 24
           registry-url: https://registry.npmjs.org
 
       - name: Release tag must match package.json version
@@ -37,5 +34,4 @@ jobs:
       - name: dist/ must be up to date
         run: git diff --exit-code dist/
 
-      # Provenance is generated automatically for trusted publishing from a public repository.
       - run: npm publish --access public
